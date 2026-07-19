@@ -183,11 +183,11 @@ class Handler(BaseHTTPRequestHandler):
         route = urlparse(self.path).path
         p = self._params()
 
-        # merge urlencoded POST-body params (the /save-wifi form sends ssid/pass
-        # in the body while the admin key rides in the query string)
+        # read the body once: /save-wifi sends urlencoded fields here, /upload
+        # sends a multipart file. The admin key always rides in the query string.
         length = int(self.headers.get("Content-Length", 0) or 0)
-        if length:
-            raw = self.rfile.read(length).decode("utf-8", "replace")
+        raw = self.rfile.read(length).decode("utf-8", "replace") if length else ""
+        if raw and "multipart/form-data" not in self.headers.get("Content-Type", ""):
             for k, v in parse_qs(raw).items():
                 p.setdefault(k, v[0])
 
@@ -249,6 +249,17 @@ class Handler(BaseHTTPRequestHandler):
                 STATE["wifi"]["connected"] = True
                 STATE["wifi"]["ssid"] = ssid
             return self._send(200, "<h3>Rebooting system...</h3>", "text/html")
+
+        if route == "/upload":
+            m = re.search(r'filename="([^"]*)"', raw)
+            name = (m.group(1) if m else "").replace("\\", "/").split("/")[-1].strip()
+            if name and name.lower().endswith(".mp3") and name not in STATE["files"]:
+                STATE["files"].append(name)
+            # mirror the firmware's response: brief message, then back to /
+            return self._send(200,
+                              "<h3>Track synchronized! Refreshing system.</h3>"
+                              "<script>setTimeout(()=>window.location='/', 1500);</script>",
+                              "text/html")
 
         return self._send(404, "Not Found")
 
