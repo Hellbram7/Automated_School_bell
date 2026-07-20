@@ -560,7 +560,7 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
             background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
         }
         .hero-next-icon { width: 38px; height: 38px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: var(--surface); color: var(--accent); box-shadow: var(--shadow-sm); }
-        .hero-next-icon svg { width: 20px; height: 20px; }
+        .hero-next-icon svg { width: 20px; height: 20px; transform-origin: 50% 50%; animation: hg-flip 4s ease-in-out infinite; }
         .hero-next-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
         .hero-next-main { font-size: 14px; font-weight: 600; margin-top: 1px; }
         .hero-next-count { font-size: 13px; color: var(--accent); font-weight: 700; margin-top: 1px; }
@@ -587,7 +587,7 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
         .vol-val { font-size: 14px; font-weight: 700; color: var(--text); min-width: 44px; text-align: right; }
 
         /* ---------- Bell list ---------- */
-        .bell-list { display: flex; flex-direction: column; gap: 9px; }
+        .bell-list { display: flex; flex-direction: column; gap: 9px; max-height: 438px; overflow-y: auto; padding-right: 5px; }
         .bell-item {
             display: flex; align-items: center; gap: 13px; padding: 12px; border-radius: 13px;
             background: var(--surface-2); border: 1px solid var(--border);
@@ -603,7 +603,13 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
         .empty { text-align: center; padding: 26px 14px; color: var(--text-faint); font-size: 13.5px; border: 1px dashed var(--border-strong); border-radius: 13px; }
 
         .add-form { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
-        @media (min-width: 540px) { .add-form { grid-template-columns: 1.5fr 0.9fr 1.1fr auto; align-items: center; } }
+        @media (min-width: 600px) {
+            .add-form { grid-template-columns: 1fr 1fr auto; align-items: center; }
+            #newLabel { grid-column: 1 / -1; }
+        }
+        .time-group { display: flex; align-items: center; gap: 5px; }
+        .time-group .field { flex: 1 1 0; width: auto; min-width: 0; padding: 0 24px 0 10px; background-position: right 7px center; text-align: center; text-align-last: center; }
+        .time-sep { color: var(--text-faint); font-weight: 700; }
         .field {
             height: 42px; padding: 0 13px; border-radius: 11px; width: 100%;
             border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
@@ -620,7 +626,14 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
         #storageBar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-hover)); transition: width .5s ease; }
 
         /* ---------- File list ---------- */
-        .file-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 14px; }
+        .file-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; margin-bottom: 14px; padding-right: 5px; }
+
+        /* Accent-tinted scrollbars for the scrollable stacks */
+        .bell-list, .file-list { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 60%, transparent) transparent; }
+        .bell-list::-webkit-scrollbar, .file-list::-webkit-scrollbar { width: 8px; }
+        .bell-list::-webkit-scrollbar-track, .file-list::-webkit-scrollbar-track { background: transparent; }
+        .bell-list::-webkit-scrollbar-thumb, .file-list::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+        .bell-list::-webkit-scrollbar-thumb:hover, .file-list::-webkit-scrollbar-thumb:hover { background: var(--accent); background-clip: padding-box; }
         .file-item { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); }
         .file-ico { color: var(--accent); flex: none; }
         .file-ico svg { width: 18px; height: 18px; }
@@ -647,7 +660,7 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
         .modal-head h3 { font-size: 16px; font-weight: 700; }
         .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
         #calMonthTitle { font-size: 15px; font-weight: 700; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
         .cal-dow { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--text-faint); text-transform: uppercase; padding-bottom: 4px; }
         .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); transition: all .12s ease; }
         .cal-day:hover { border-color: var(--accent); }
@@ -662,6 +675,7 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
         @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
         @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes pop { from { opacity: 0; transform: scale(0.95) translateY(6px); } to { opacity: 1; transform: none; } }
+        @keyframes hg-flip { 0%, 40% { transform: rotate(0deg); } 50%, 90% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
     </style>
 </head>
@@ -730,7 +744,12 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
             <div class="bell-list" id="bellList"></div>
             <div class="add-form">
                 <input type="text" id="newLabel" class="field" placeholder="Bell name (e.g. Assembly)" maxlength="23">
-                <input type="time" id="newTime" class="field" required>
+                <div class="time-group" role="group" aria-label="Bell time">
+                    <select id="newHour" class="field" aria-label="Hour"></select>
+                    <span class="time-sep">:</span>
+                    <select id="newMin" class="field" aria-label="Minute"></select>
+                    <select id="newAmPm" class="field" aria-label="AM or PM"><option>AM</option><option>PM</option></select>
+                </div>
                 <select id="newFileSelect" class="field"></select>
                 <button class="btn btn-primary" onclick="addBellEvent()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -879,6 +898,7 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
             updateThemeIcon(document.documentElement.getAttribute('data-theme'));
             renderMuteButton();
             renderWifiButton();
+            populateTimePicker();
             startClock();
             pollBellStatus();
             pollWifi();
@@ -1024,14 +1044,34 @@ const char DASHBOARD_HTML[] PROGMEM = R"rawhtml(
 
         function changeProfile(name) { fetch(`/api/change-profile?name=${name}&key=${ADMIN_KEY}`, { method: 'POST' }).then(fetchSchedule); }
 
+        function populateTimePicker() {
+            const hourSel = document.getElementById('newHour');
+            const minSel = document.getElementById('newMin');
+            for (let h = 1; h <= 12; h++) hourSel.add(new Option(String(h).padStart(2, '0'), h));
+            for (let m = 0; m < 60; m++) minSel.add(new Option(String(m).padStart(2, '0'), m));
+            hourSel.value = '8'; minSel.value = '0';   // sensible default: 08:00 AM
+        }
+
         function addBellEvent() {
-            const t = document.getElementById('newTime').value;
             const f = document.getElementById('newFileSelect').value;
             const lbl = document.getElementById('newLabel').value || 'Bell';
-            if (!t || !f) return alert('Pick a time and a track first.');
-            const [h, m] = t.split(':');
-            fetch(`/api/add-bell?hour=${h}&minute=${m}&file=${encodeURIComponent(f)}&label=${encodeURIComponent(lbl)}&key=${ADMIN_KEY}`, { method: 'POST' })
-                .then(r => { if (r.ok) { document.getElementById('newLabel').value = ''; fetchSchedule(); } else alert('Failed: limit reached or unauthorized.'); });
+            const h12 = parseInt(document.getElementById('newHour').value, 10);
+            const minute = parseInt(document.getElementById('newMin').value, 10);
+            const ampm = document.getElementById('newAmPm').value;
+            if (!f) return alert('Pick a track first.');
+            // Convert the 12-hour selection to the 24-hour value the firmware stores.
+            let hour = h12 % 12;
+            if (ampm === 'PM') hour += 12;
+            if (scheduleEvents.some(e => e.hour === hour && e.minute === minute)) {
+                const disp = `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${ampm}`;
+                return alert(`Duplicate bell: a bell is already scheduled at ${disp} in this profile.`);
+            }
+            fetch(`/api/add-bell?hour=${hour}&minute=${minute}&file=${encodeURIComponent(f)}&label=${encodeURIComponent(lbl)}&key=${ADMIN_KEY}`, { method: 'POST' })
+                .then(r => {
+                    if (r.ok) { document.getElementById('newLabel').value = ''; fetchSchedule(); }
+                    else if (r.status === 409) alert('Duplicate bell: a bell already exists at that time.');
+                    else alert('Failed: limit reached or unauthorized.');
+                });
         }
         function deleteBellEvent(i) {
             if (!confirm('Remove this bell?')) return;
@@ -1431,7 +1471,14 @@ void setupWebServer() {
             String lbl = request->hasParam("label") ? sanitizeLabel(request->getParam("label")->value()) : String("Bell");
 
             if (xSemaphoreTake(spiAndRamMutex, portMAX_DELAY) == pdTRUE) {
-                if (scheduleCount < MAX_EVENTS) {
+                bool duplicate = false;
+                for (uint8_t i = 0; i < scheduleCount; i++) {
+                    if (ramSchedule[i].hour == hr && ramSchedule[i].minute == mn) { duplicate = true; break; }
+                }
+                if (duplicate) {
+                    xSemaphoreGive(spiAndRamMutex);
+                    request->send(409, "text/plain", "Duplicate bell time");
+                } else if (scheduleCount < MAX_EVENTS) {
                     ramSchedule[scheduleCount].hour = hr;
                     ramSchedule[scheduleCount].minute = mn;
                     strncpy(ramSchedule[scheduleCount].filename, f.c_str(), sizeof(ramSchedule[scheduleCount].filename) - 1);

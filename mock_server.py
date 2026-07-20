@@ -61,8 +61,12 @@ STATE = {
         "Summer": [
             {"hour": 7, "minute": 30, "file": "assembly.mp3", "label": "Prayer Bell"},
             {"hour": 8, "minute": 0, "file": "chime.mp3", "label": "Period 1"},
+            {"hour": 8, "minute": 45, "file": "chime.mp3", "label": "Period 2"},
+            {"hour": 9, "minute": 30, "file": "chime.mp3", "label": "Period 3"},
             {"hour": 10, "minute": 15, "file": "lunch.mp3", "label": "Short Break"},
+            {"hour": 11, "minute": 0, "file": "chime.mp3", "label": "Period 4"},
             {"hour": 12, "minute": 30, "file": "lunch.mp3", "label": "Lunch Break"},
+            {"hour": 13, "minute": 15, "file": "chime.mp3", "label": "Period 5"},
             {"hour": 14, "minute": 45, "file": "dispersal.mp3", "label": "Dispersal"},
         ],
         "Winter": [
@@ -208,11 +212,14 @@ class Handler(BaseHTTPRequestHandler):
 
         if route == "/api/add-bell":
             events = STATE["schedules"][STATE["profile"]]
+            hh, mm = int(p.get("hour", 0)), int(p.get("minute", 0))
+            if any(e["hour"] == hh and e["minute"] == mm for e in events):
+                return self._send(409, "Duplicate bell time")
             if len(events) >= 30:
                 return self._send(429, "Cache Limit Reached")
             events.append({
-                "hour": int(p.get("hour", 0)),
-                "minute": int(p.get("minute", 0)),
+                "hour": hh,
+                "minute": mm,
                 "file": p.get("file", ""),
                 "label": p.get("label", "Bell") or "Bell",
             })
